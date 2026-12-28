@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منصة آستر | Aster — الهندسة للقدرات</title>
+  <style>
+    :root {
+      --bg: #faf6f0;
+      --card: #ffffff;
+      --text: #1c2026;
+      --muted: #626975;
+      --accent: #2c5e4f;
+      --accent-soft: #eaf3ef;
+      --border: #e4ddd3;
+      --ok: #1f7a52;
+      --ok-bg: #e7f6ee;
+      --bad: #a8383b;
+      --bad-bg: #fbeaea;
+    }
+    body.dark {
+      --bg: #111418;
+      --card: #191d23;
+      --text: #f3f5f8;
+      --muted: #a2aab8;
+      --accent: #74c2ab;
+      --accent-soft: #20322c;
+      --border: #2b313b;
+      --ok: #6cd4a5;
+      --ok-bg: #173327;
+      --bad: #f08a8d;
+      --bad-bg: #361c1d;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; line-height: 1.6; }
+    .app { max-width: 920px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+    h1 { margin: 0; font-size: 1.35rem; }
+    h3 { margin-top: 0; margin-bottom: 10px; }
+    button, select, input {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 11px;
+      font-size: 0.95rem;
+    }
+    button { cursor: pointer; }
+    button.primary { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }
+    body.dark button.primary { color: #0f1714; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .tab.active { background: var(--accent-soft); border-color: var(--accent); font-weight: 700; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 15px; padding: 16px; margin-bottom: 14px; }
+    .laws { padding-right: 18px; margin: 0; }
+    .laws li { margin-bottom: 9px; }
+    .option { display: block; width: 100%; text-align: right; margin: 8px 0; transition: 0.15s; }
+    .option.correct { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); font-weight: 700; }
+    .option.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); font-weight: 700; }
+    .box { background: var(--accent-soft); padding: 11px 13px; border-radius: 11px; margin-top: 10px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .muted { color: var(--muted); font-size: 0.9rem; }
+    .pill { display: inline-block; background: var(--accent-soft); color: var(--accent); padding: 3px 10px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; }
+    .mistake-item { border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <h1>منصة آستر | Aster</h1>
+        <div class="muted">قوانين الدروس • التدريب الموحد • سجل الأخطاء • المساعد الذكي</div>
+      </div>
+      <button id="themeBtn" type="button">الوضع الليلي</button>
+    </header>
+
+    <div class="card">
+      <div class="row" style="justify-content: space-between; margin-bottom: 6px;">
+        <label for="lessonSelect" class="muted">اختاري الدرس:</label>
+        <span class="pill" id="statsPill">0 / 0 إجابات صحيحة</span>
+      </div>
+      <select id="lessonSelect" style="width:100%;"></select>
+    </div>
+
+    <nav class="tabs" id="tabs">
+      <button class="tab active" data-tab="laws" type="button">القوانين</button>
+      <button class="tab" data-tab="training" type="button">التدريب</button>
+      <button class="tab" data-tab="mistakes" type="button">سجل الأخطاء</button>
+      <button class="tab" data-tab="assistant" type="button">المساعد الذكي</button>
+    </nav>
+
+    <section id="panel-laws" class="card"></section>
+    <section id="panel-training" class="card" style="display:none;"></section>
+    <section id="panel-mistakes" class="card" style="display:none;"></section>
+    <section id="panel-assistant" class="card" style="display:none;"></section>
+  </div>
+
+  <script>
+    const LESSONS = [
+      {
+        id: "angles",
+        title: "1. الزوايا والمضلعات والمستقيمات",
+        laws: [
+          "الزاويتان المتتامتان مجموعهما 90°، والمتكاملتان مجموعهما 180°، والمتقابلتان بالرأس متساويتان، ومجموع الزوايا حول نقطة = 360°.",
+          "التوازي: المتبادلتان داخلياً/خارجياً متساويتان، المتناظرتان متساويتان، المتحالفتان مجموعهما 180°، وحرف M: ع = س + ص.",
+          "مجموع الزوايا الداخلية لأي مضلع = (ن − 2) × 180°، ومجموع الخارجية = 360°، وعدد الأقطار = ن(ن − 3) / 2.",
+          "قياس الزاوية الداخلية للمضلع المنتظم = [(ن − 2) × 180°] / ن، والخارجية = 360° / ن.",
+          "قواعد العدّ: عدد المجموعات الجزئية من عددين = س(س − 1) / 2، وغير المتتاليين = س(س − 3) / 2.",
+          "السداسي المنتظم: الزاوية الداخلية = 120°، القطر الكبير = 2 × الضلع، القطر الصغير = الضلع × √3، المساحة = (3√3 / 2) × الضلع²."
+        ],
+        bank: [
+          { q: "زاويتان متكاملتان قياس إحداهما 65°، فقياس الأخرى:", opts: ["25°", "115°", "125°", "35°"], ans: 1, hint: "اطرحي 65 من 180." },
+          { q: "قياس الزاوية الداخلية للسداسي المنتظم يساوي:", opts: ["108°", "120°", "135°", "140°"], ans: 1, hint: "مجموع الداخلية (6−2)×180 = 720، اقسمي على 6." },
+          { q: "عدد أقطار المضلع الثماني المنتظم يساوي:", opts: ["14", "20", "24", "28"], ans: 1, hint: "طبقي ن(ن − 3) / 2 حيث ن = 8." }
+        ]
+      },
+      {
+        id: "triangle",
+        title: "2. المثلث",
+        laws: [
+          "مجموع الزوايا الداخلية للمثلث = 180°، والزاوية الخارجية = مجموع الداخليتين البعيدتين (ومجموع الخارجيات = 360°).",
+          "مساحة المثلث = (القاعدة × الارتفاع) / 2، ومساحة متطابق الأضلاع = (√3 / 4) × الضلع²، والمحيط = مجموع أطوال أضلاعه.",
+          "فيثاغورس: الوتر² = الضلع₁² + الضلع₂² (من أشهر المثلثات: 3-4-5 و5-12-13 ومضاعفاتها).",
+          "المثلث (45-45-90): الوتر = الضلع × √2. المثلث (30-60-90): مقابل 30° = نصف الوتر، ومقابل 60° = (√3 / 2) × الوتر.",
+          "متباينة المثلث: مجموع أي ضلعين > الثالث، والفرق بين الضلعين < الضلع الثالث < المجموع."
+        ],
+        bank: [
+          { q: "مثلث قائم الزاوية ضلعاه 6 و8، فطول وتره:", opts: ["10", "12", "14", "9"], ans: 0, hint: "ثلاثية فيثاغورس (3، 4، 5) مضروبة في 2." },
+          { q: "زاويتان داخليتان في مثلث 50° و70°، فالزاوية الخارجية المجاورة للثالثة:", opts: ["60°", "110°", "120°", "130°"], ans: 2, hint: "الزاوية الخارجية = مجموع الداخليتين البعيدتين." },
+          { q: "أي الأطوال التالية لا تصلح لتكوين مثلث؟", opts: ["4، 5، 6", "2، 3، 6", "5، 12، 13", "7، 8، 9"], ans: 1, hint: "تحققي هل 2 + 3 > 6." }
+        ]
+      },
+      {
+        id: "quads",
+        title: "3. الأشكال الرباعية",
+        laws: [
+          "مجموع الزوايا الداخلية لأي شكل رباعي = 360°.",
+          "الرباعي الدائري: رؤوسه على الدائرة وكل زاويتين متقابلتين مجموعهما 180°.",
+          "المستطيل: القطران متطابقان وينصف كل منهما الآخر، المساحة = الطول × العرض، المحيط = 2(الطول + العرض)."
+        ],
+        bank: [
+          { q: "في رباعي دائري قياس زاوية أ = 75°، فقياس الزاوية المقابلة لها ج:", opts: ["75°", "105°", "115°", "90°"], ans: 1, hint: "المتقابلتان في الرباعي الدائري متكاملتان (180°)." },
+          { q: "مستطيل طوله 9 وعرضه 4، فمساحته تساوي:", opts: ["26", "36", "13", "72"], ans: 1, hint: "المساحة = الطول × العرض." }
+        ]
+      },
+      {
+        id: "square",
+        title: "4. المربع",
+        laws: [
+          "قطر المربع = الضلع × √2، ومساحته = الضلع² = ½ × (القطر)².",
+          "محيط المربع = 4 × الضلع، وطول الضلع = المحيط / 4 = √المساحة.",
+          "المثلث المرسوم داخل شكل رباعي ورأسه على ضلع وقاعدته الضلع المقابل: مساحته = نصف مساحة الشكل الرباعي."
+        ],
+        bank: [
+          { q: "مربع محيطه 24، فمساحته تساوي:", opts: ["24", "36", "48", "64"], ans: 1, hint: "طول الضلع = 24 / 4 = 6، ثم 6²." },
+          { q: "مربع طول ضلعه 5، فطول قطره يساوي:", opts: ["5√2", "10", "25", "5√3"], ans: 0, hint: "القطر = الضلع × √2." }
+        ]
+      },
+      {
+        id: "rhombus",
+        title: "5. المعين، متوازي المستطيلات، شبه المنحرف",
+        laws: [
+          "المعين: جميع أضلاعه متطابقة، القطران متعامدان وينصف كل منهما الآخر، والمساحة = (حاصل ضرب القطرين) / 2.",
+          "متوازي الأضلاع: كل زاويتين متقابلتين متساويتان والمتحالفتان 180°، والمساحة = القاعدة × الارتفاع.",
+          "شبه المنحرف: المساحة = [(القاعدة الأولى + القاعدة الثانية) / 2] × الارتفاع.",
+          "الطائرة الورقية: مجموع زواياها 360°، وتُستخدم نسب الأجزاء المظللة في المساحات المشهورة."
+        ],
+        bank: [
+          { q: "متوازي أضلاع قاعدته 9 وارتفاعه 4، فمساحته:", opts: ["13", "26", "36", "72"], ans: 2, hint: "المساحة = القاعدة × الارتفاع." },
+          { q: "معين طولا قطريه 6 و8، فمساحته تساوي:", opts: ["14", "24", "48", "28"], ans: 1, hint: "(6 × 8) / 2." }
+        ]
+      },
+      {
+        id: "circle",
+        title: "6. الدائرة",
+        laws: [
+          "مساحة الدائرة = ط نق²، ومحيطها = 2 ط نق، وطول القوس = (ن / 360) × 2 ط نق.",
+          "الزاوية المركزية = قياس القوس المقابل، والزاوية المحيطية = ½ قياس القوس المقابل.",
+          "الوردة المظللة = 2 × مساحة الدائرة − مساحة المربع، ومعادلة الدائرة (مركزها الأصل): س² + ص² = نق².",
+          "في 4 دوائر متماسة: محيط المظلل = 2 ط نق، ومساحته = نق²(4 − ط)."
+        ],
+        bank: [
+          { q: "دائرة نصف قطرها 7، فمحيطها (باعتبار ط = 22/7):", opts: ["22", "44", "154", "49"], ans: 1, hint: "2 × (22/7) × 7." },
+          { q: "زاوية محيطية تحصر قوساً قياسه 110°، فقياسها:", opts: ["220°", "110°", "55°", "70°"], ans: 2, hint: "المحيطية = نصف القوس المقابل." }
+        ]
+      },
+      {
+        id: "solids",
+        title: "7. المجسمات والحجوم",
+        laws: [
+          "المكعب: الحجم = ل³، المساحة الكلية = 6 ل²، المساحة الجانبية = 4 ل²، والمحيط = 12 ل.",
+          "متوازي المستطيلات: الحجم = الطول × العرض × الارتفاع، الجانبية = محيط القاعدة × الارتفاع.",
+          "الأسطوانة: الحجم = ط نق² ع، الجانبية = 2 ط نق ع، الكلية = الجانبية + 2 ط نق².",
+          "الكرة: الحجم = (4 / 3) ط نق³، ومساحة السطح = 4 ط نق²."
+        ],
+        bank: [
+          { q: "مكعب طول حرفه 3، فحجمه يساوي:", opts: ["9", "18", "27", "54"], ans: 2, hint: "3 × 3 × 3." },
+          { q: "متوازي مستطيلات أبعاده 2 و3 و5، فحجمه:", opts: ["10", "15", "30", "60"], ans: 2, hint: "الطول × العرض × الارتفاع." }
+        ]
+      },
+      {
+        id: "coords",
+        title: "8. هندسة الإحداثيات",
+        laws: [
+          "نقطة المنتصف بين (س₁، ص₁) و(س₂، ص₂): ((س₁ + س₂)/2 ، (ص₁ + ص₂)/2).",
+          "المسافة بين نقطتين = √[(س₂ − س₁)² + (ص₂ − ص₁)²].",
+          "الميل = (ص₂ − ص₁) / (س₂ − س₁)، ومن المعادلة أ ص = ب س + ج يكون الميل = ب/أ والجزء المقطوع من الصادات = ج/أ."
+        ],
+        bank: [
+          { q: "منتصف القطعة بين (2، 4) و(6، 8) هو:", opts: ["(4، 6)", "(8، 12)", "(2، 2)", "(3، 5)"], ans: 0, hint: "اجمعي الإحداثيات واقسمي على 2." },
+          { q: "ميل المستقيم المار بالنقطتين (1، 2) و(3، 6) يساوي:", opts: ["1", "2", "3", "4"], ans: 1, hint: "(6 − 2) / (3 − 1)." }
+        ]
+      }
+    ];
+
+    let currentLesson = 0;
+    let qIndex = 0;
+    let showHint = false;
+    let selectedOption = null;
+    let correctCount = 0;
+    let totalAnswered = 0;
+    
