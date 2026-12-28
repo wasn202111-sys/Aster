@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منصة آستر | Aster — الهندسة للقدرات</title>
+  <style>
+    :root {
+      --bg: #faf6f0;
+      --card: #ffffff;
+      --text: #1c2026;
+      --muted: #626975;
+      --accent: #2c5e4f;
+      --accent-soft: #eaf3ef;
+      --border: #e4ddd3;
+      --ok: #1f7a52;
+      --ok-bg: #e7f6ee;
+      --bad: #a8383b;
+      --bad-bg: #fbeaea;
+    }
+    body.dark {
+      --bg: #111418;
+      --card: #191d23;
+      --text: #f3f5f8;
+      --muted: #a2aab8;
+      --accent: #74c2ab;
+      --accent-soft: #20322c;
+      --border: #2b313b;
+      --ok: #6cd4a5;
+      --ok-bg: #173327;
+      --bad: #f08a8d;
+      --bad-bg: #361c1d;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; line-height: 1.65; }
+    .app { max-width: 920px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+    h1 { margin: 0; font-size: 1.35rem; }
+    h3 { margin-top: 0; margin-bottom: 10px; }
+    button, select, input {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 11px;
+      font-size: 0.95rem;
+    }
+    button { cursor: pointer; }
+    button.primary { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }
+    body.dark button.primary { color: #0f1714; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .tab.active { background: var(--accent-soft); border-color: var(--accent); font-weight: 700; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 15px; padding: 16px; margin-bottom: 14px; }
+    .frac { white-space: nowrap; direction: ltr; unicode-bidi: isolate; display: inline-block; }
+
+    .law-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      background: var(--bg);
+    }
+    .law-top {
+      display: grid;
+      grid-template-columns: 1fr 170px;
+      gap: 12px;
+      align-items: center;
+    }
+    @media (max-width: 640px) {
+      .law-top { grid-template-columns: 1fr; }
+    }
+    .law-formula { font-weight: 700; margin-bottom: 6px; }
+    .law-svg {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--card);
+      padding: 8px;
+      text-align: center;
+    }
+    .law-svg svg { width: 100%; max-width: 155px; height: auto; display: block; margin: 0 auto; }
+    .law-note {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--card);
+      border-right: 3px solid var(--accent);
+      font-size: 0.92rem;
+    }
+    .triples {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .triple-chip {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      direction: ltr;
+    }
+
+    .option { display: block; width: 100%; text-align: right; margin: 8px 0; transition: 0.15s; }
+    .option.correct { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); font-weight: 700; }
+    .option.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); font-weight: 700; }
+    .box { background: var(--accent-soft); padding: 11px 13px; border-radius: 11px; margin-top: 10px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .muted { color: var(--muted); font-size: 0.9rem; }
+    .pill { display: inline-block; background: var(--accent-soft); color: var(--accent); padding: 3px 10px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; }
+    .mistake-item { border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+
+    .q-nav { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
+    .q-chip { white-space: nowrap; padding: 6px 12px; border-radius: 999px; font-size: 0.85rem; }
+    .q-chip.active { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 700; }
+    body.dark .q-chip.active { color: #0f1714; }
+
+    .q-stage {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      background: var(--bg);
+      margin-bottom: 12px;
+      text-align: center;
+    }
+    .q-stage svg { width: 100%; max-width: 360px; height: auto; display: block; margin: 0 auto; }
+
+    .steps-btn {
+      width: 100%;
+      margin-top: 10px;
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .steps-box {
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px dashed var(--accent);
+      background: var(--card);
+      text-align: right;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <h1>منصة آستر | Aster</h1>
+        <div class="muted">قوانين الدروس • التدريب الموحد • سجل الأخطاء • المساعد الذكي</div>
+      </div>
+      <button id="themeBtn" type="button">الوضع الليلي</button>
+    </header>
+
+    <div class="card">
+      <div class="row" style="justify-content: space-between; margin-bottom: 6px;">
+        <label for="lessonSelect" class="muted">الدرس:</label>
+        <span class="pill" id="statsPill">0 / 0 إجابات صحيحة</span>
+      </div>
+      <select id="lessonSelect" style="width:100%;"></select>
+    </div>
+
+    <nav class="tabs" id="tabs">
+      <button class="tab active" data-tab="laws" type="button">القوانين</button>
+      <button class="tab" data-tab="training" type="button">التدريب</button>
+      <button class="tab" data-tab="mistakes" type="button">سجل الأخطاء</button>
+      <button class="tab" data-tab="assistant" type="button">المساعد الذكي</button>
+    </nav>
+
+    <section id="panel-laws" class="card"></section>
+    <section id="panel-training" class="card" style="display:none;"></section>
+    <section id="panel-mistakes" class="card" style="display:none;"></section>
+    <section id="panel-assistant" class="card" style="display:none;"></section>
+  </div>
+
+  <script>
+    const SVG_LIB = {
+      anglesPair: `<svg viewBox="0 0 140 90"><line x1="12" y1="74" x2="128" y2="74" stroke="var(--accent)" stroke-width="2.5"/><line x1="70" y1="74" x2="108" y2="20" stroke="var(--accent)" stroke-width="2.2"/><path d="M 88 74 A 18 18 0 0 0 81 58" fill="none" stroke="#c97a3b" stroke-width="2"/><text x="92" y="67" fill="var(--text)" font-size="11">س</text><text x="48" y="67" fill="var(--text)" font-size="11">ص</text></svg>`,
+      parallel: `<svg viewBox="0 0 140 90"><line x1="12" y1="26" x2="128" y2="26" stroke="var(--accent)" stroke-width="2.5"/><line x1="12" y1="68" x2="128" y2="68" stroke="var(--accent)" stroke-width="2.5"/><line x1="35" y1="82" x2="105" y2="10" stroke="#c97a3b" stroke-width="2.2"/></svg>`,
+      polygon: `<svg viewBox="0 0 140 90"><polygon points="70,12 114,32 114,68 70,84 26,68 26,32" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.2"/><line x1="70" y1="12" x2="70" y2="84" stroke="var(--muted)" stroke-dasharray="3 3"/></svg>`,
+      hex: `<svg viewBox="0 0 140 90"><polygon points="70,10 112,28 112,64 70,82 28,64 28,28" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.2"/><line x1="28" y1="28" x2="112" y2="64" stroke="#c97a3b" stroke-width="1.8"/></svg>`,
+      triExt: `<svg viewBox="0 0 140 90"><polygon points="24,72 96,72 52,20" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.2"/><line x1="96" y1="72" x2="128" y2="72" stroke="#c97a3b" stroke-width="2.5"/><text x="103" y="63" fill="#c97a3b" font-size="11">خ</text></svg>`,
+      triArea: `<svg viewBox="0 0 140 90"><polygon points="24,74 116,74 62,18" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.2"/><line x1="62" y1="18" x2="62" y2="74" stroke="var(--accent)" stroke-dasharray="3 3"/><text x="66" y="54" fill="var(--text)" font-size="10">ع</text></svg>`,
+      triPyth: `<svg viewBox="0 0 140 90"><polygon points="24,76 116,76 24,18" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.2"/><polyline points="24,64 36,64 36,76" fill="none" stroke="var(--accent)" stroke-width="1.8"/><text x="58" y="87" fill="var(--text)" font-size="10">3</text><text x="11" y="50" fill="var(--text)" font-size="10">4</text><text x="76" y="42" fill="#c97a3b" font-size="11">5</text></svg>`,
+      tri3060: `<svg viewBox="0 0 140 90"><polygon points="24,76 118,76 24,18" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.2"/><text x="90" y="70" fill="var(--accent)" font-size="10">30°</text><text x="32" y="34" fill="var(--accent)" font-size="10">60°</text></svg>`,
+      triEq: `<svg viewBox="0 0 140 90"><polygon points="70,14 116,76 24,76" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.2"/><text x="62" y="56" fill="var(--text)" font-size="11">ل</text></svg>`,
+      triIneq: `<svg viewBox="0 0 140 90"><polygon points="22,74 118,74 78,22" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.2"/><text x="35" y="48" fill="var(--text)" font-size="10">أ</text><text x="102" y="48" fill="var(--text)" font-size="10">ب</text></svg>`,
+      rect: `<svg viewBox="0 0 140 90"><rect x="22" y="22" width="96" height="48" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.2"/><text x="60" y="83" fill="var(--text)" font-size="10">الطول</text><text x="121" y="50" fill="var(--text)" font-size="10">ع</text></svg>`,
+      cyclic: `<svg viewBox="0 0 140 90"><circle cx="70" cy="45" r="34" fill="none" stroke="var(--accent)" stroke-width="2"/><polygon points="70,11 104,45 70,79 36,45" fill="var(--accent-soft)" stroke="#c97a3b" stroke-width="2"/></svg>`,
+      square: `<svg viewBox="0 0 140 90"><rect x="38" y="13" width="64" height="64" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.2"/><line x1="38" y1="77" x2="102" y2="13" stroke="#c97a3b" stroke-width="1.8"/></svg>`,
+      rhombus: `<svg viewBox="0 0 140 90"><polygon points="70,10 116,45 70,80 24,45" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.2"/><line x1="70" y1="10" x2="70" y2="80" stroke="var(--muted)" stroke-dasharray="3 3"/><line x1="24" y1="45" x2="116" y2="45" stroke="var(--muted)" stroke-dasharray="3 3"/></svg>`,
+      para: `<svg viewBox="0 0 140 90"><polygon points="38,24 118,24 102,70 22,70" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.2"/><line x1="38" y1="24" x2="38" y2="70" stroke="#c97a3b" stroke-dasharray="3 3"/></svg>`,
+      trap: `<svg viewBox="0 0 140 90"><polygon points="40,22 100,22 122,72 18,72" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.2"/></svg>`,
+      circle: `<svg viewBox="0 0 140 90"><circle cx="70" cy="45" r="32" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.2"/><line x1="70" y1="45" x2="102" y2="45" stroke="#c97a3b" stroke-width="2.2"/><text x="80" y="39" fill="var(--text)" font-size="10">نق</text></svg>`,
+      arc: `<svg viewBox="0 0 140 90"><circle cx="70" cy="45" r="32" fill="none" stroke="var(--muted)" stroke-dasharray="3 3"/><path d="M 70 45 L 102 45 A 32 32 0 0 0 47 22 Z" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.2"/></svg>`,
+      cube: `<svg viewBox="0 0 140 90"><rect x="34" y="30" width="46" height="46" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/><polygon points="34,30 56,14 102,14 80,30" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/><polygon points="80,30 102,14 102,60 80,76" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/></svg>`,
+      box3d: `<svg viewBox="0 0 140 90"><rect x="24" y="34" width="62" height="40" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/><polygon points="24,34 46,16 108,16 86,34" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/><polygon points="86,34 108,16 108,56 86,74" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/></svg>`,
+      cyl: `<svg viewBox="0 0 140 90"><ellipse cx="70" cy="22" rx="30" ry="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/><path d="M 40 22 L 40 68 A 30 10 0 0 0 100 68 L 100 22" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/></svg>`,
+      sphere: `<svg viewBox="0 0 140 90"><circle cx="70" cy="45" r="32" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.2"/><ellipse cx="70" cy="45" rx="32" ry="11" fill="none" stroke="#c97a3b" stroke-dasharray="3 3"/></svg>`,
+      coords: `<svg viewBox="0 0 140 90"><line x1="70" y1="10" x2="70" y2="80" stroke="var(--text)" stroke-width="1.5"/><line x1="18" y1="45" x2="122" y2="45" stroke="var(--text)" stroke-width="1.5"/><line x1="34" y1="68" x2="104" y2="22" stroke="var(--accent)" stroke-width="2.4"/></svg>`
+    };
+
+    const LESSONS = [
+      {
+        id: "angles",
+        title: "1. الزوايا والمضلعات والمستقيمات",
+        laws: [
+          { f: "المتتامتان = 90°، المتكاملتان = 180°، حول نقطة = 360°", svg: SVG_LIB.anglesPair, note: "المتقابلتان بالرأس متساويتان دائماً، وتُستخدم لإيجاد الزوايا المجهولة بسرعة." },
+          { f: "التوازي: المتبادلة والمتناظرة متساويتان، المتحالفة = 180°", svg: SVG_LIB.parallel, note: "في حرف M: الزاوية الداخلية الموجهة للجهة المقابلة تساوي مجموع الزاويتين." },
+          { f: "مجموع الداخلية = (ن − 2) × 180°، الأقطار = <span class='frac'>ن(ن − 3) / 2</span>", svg: SVG_LIB.polygon, note: "مجموع الزوايا الخارجية لأي مضلع ثابت ويساوي 360°." },
+          { f: "السداسي المنتظم: الزاوية = 120°، القطر الكبير = 2 ل", svg: SVG_LIB.hex, note: "ينقسم السداسي المنتظم إلى 6 مثلثات متطابقة الأضلاع." }
+        ],
+        bank: [
+          {
+            q: "زاويتان متكاملتان قياس إحداهما 65°، فقياس الأخرى:",
+            opts: ["25°", "115°", "125°", "35°"],
+            ans: 1,
+            hint: "الفرق بين 180 و65.",
+            steps: ["الزاويتان المتكاملتان مجموعهما 180°.", "180° − 65° = 115°."],
+            svg: `<svg viewBox="0 0 280 120"><line x1="25" y1="95" x2="255" y2="95" stroke="var(--accent)" stroke-width="3"/><line x1="140" y1="95" x2="205" y2="25" stroke="var(--accent)" stroke-width="2.5"/><text x="195" y="78" fill="var(--text)" font-size="13">65°</text><text x="80" y="78" fill="var(--accent)" font-size="13">س</text></svg>`
+          },
+          {
+            q: "قياس الزاوية الداخلية للسداسي المنتظم يساوي:",
+            opts: ["108°", "120°", "135°", "140°"],
+            ans: 1,
+            hint: "مجموع الداخلية (6−2)×180 = 720، ثم القسمة على 6.",
+            steps: ["مجموع الزوايا الداخلية = (6 − 2) × 180° = 720°.", "زاوية واحدة = 720° ÷ 6 = 120°."],
+            svg: SVG_LIB.hex
+          },
+          {
+            q: "عدد أقطار المضلع الثماني المنتظم يساوي:",
+            opts: ["14", "20", "24", "28"],
+            ans: 1,
+            hint: "تطبيق ن(ن − 3) / 2 حيث ن = 8.",
+            steps: ["عدد الأقطار = 8 × (8 − 3) ÷ 2.", "8 × 5 ÷ 2 = 20 قطراً."]
+          }
+        ]
+      },
+      {
+        id: "triangle",
+        title: "2. المثلث",
+        laws: [
+          {
+            f: "فيثاغورس: الوتر² = الضلع₁² + الضلع₂² (المثلثات المشهورة)",
+            svg: SVG_LIB.triPyth,
+            note: "تُضاعف الثلاثيات بنفس النسبة (مثل 6-8-10 و10-24-26) لتوفير الوقت في الاختبار.",
+            triples: ["3 - 4 - 5", "5 - 12 - 13", "8 - 15 - 17", "7 - 24 - 25", "9 - 40 - 41"]
+          },
+          { f: "الزاوية الخارجية = مجموع الداخليتين البعيدتين", svg: SVG_LIB.triExt, note: "مجموع الزوايا الداخلية للمثلث = 180°، ومجموع الخارجيات = 360°." },
+          { f: "مساحة المثلث = <span class='frac'>(القاعدة × الارتفاع) / 2</span>", svg: SVG_LIB.triArea, note: "الارتفاع يكون عمودياً على القاعدة (أو امتدادها)." },
+          { f: "المثلث (30-60-90): مقابل 30° = <span class='frac'>الوتر / 2</span>", svg: SVG_LIB.tri3060, note: "مقابل 60° = <span class='frac'>(√3 / 2)</span> × الوتر. وفي (45-45-90): الوتر = الضلع × √2." },
+          { f: "متطابق الأضلاع: المساحة = <span class='frac'>(√3 / 4)</span> × ل²", svg: SVG_LIB.triEq, note: "جميع زواياه 60° وجميع أضلاعه متساوية." },
+          { f: "متباينة المثلث: أ − ب < الضلع الثالث < أ + ب", svg: SVG_LIB.triIneq, note: "مجموع أي ضلعين في المثلث أكبر من الضلع الثالث." }
+        ],
+        bank: [
+          {
+            q: "قارن بين: [القيمة الأولى: طول ص ع] و [القيمة الثانية: طول س هـ]",
+            opts: ["القيمة الأولى أكبر", "القيمة الثانية أكبر", "القيمتان متساويتان", "المعطيات غير كافية"],
+            ans: 1,
+            hint: "اربط الضلع المقابل لـ 30° بالوتر المشترك.",
+            steps: [
+              "في المثلث القائم س ص ع، الضلع المقابل لـ 30° هو ص ع = نصف الوتر س ع.",
+              "من علامة التطابق، س هـ يساوي س ع (الوتر).",
+              "إذن طول س هـ أكبر من ص ع."
+            ],
+            svg: `<svg viewBox="0 0 280 150"><polygon points="130,20 235,118 130,118" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.5"/><polygon points="130,20 46,84 130,118" fill="var(--accent-soft)" stroke="#c97a3b" stroke-width="2.5"/><polyline points="130,104 144,104 144,118" fill="none" stroke="var(--accent)" stroke-width="2"/><line x1="82" y1="48" x2="94" y2="58" stroke="#c97a3b" stroke-width="2.5"/><line x1="176" y1="60" x2="188" y2="70" stroke="var(--accent)" stroke-width="2.5"/><text x="125" y="14" fill="var(--text)" font-size="13">س</text><text x="30" y="88" fill="var(--text)" font-size="13">هـ</text><text x="125" y="136" fill="var(--text)" font-size="13">ص</text><text x="242" y="122" fill="var(--text)" font-size="13">ع</text><text x="184" y="111" fill="var(--accent)" font-size="12">30°</text></svg>`
+          },
+          {
+            q: "مثلث قائم الزاوية ضلعاه 10 و24، فطول وتره:",
+            opts: ["26", "28", "30", "34"],
+            ans: 0,
+            hint: "ثلاثية فيثاغورس (5 - 12 - 13) مضروبة في 2.",
+            steps: ["5 × 2 = 10، 12 × 2 = 24، إذن الوتر = 13 × 2 = 26."]
+          },
+          {
+            q: "أي الأطوال التالية لا تصلح لتكوين مثلث؟",
+            opts: ["4، 5، 6", "2، 3، 6", "5، 12، 13", "7، 8، 9"],
+            ans: 1,
+            hint: "مقارنة 2 + 3 مع 6.",
+            steps: ["متباينة المثلث تشترط مجموع أي ضلعين > الثالث.", "هنا 2 + 3 = 5 < 6، لذلك لا يكوّن مثلثاً."]
+          }
+        ]
+      },
+      {
+        id: "quads",
+        title: "3. الأشكال الرباعية",
+        laws: [
+          { f: "المستطيل: المساحة = الطول × العرض، المحيط = 2(الطول + العرض)", svg: SVG_LIB.rect, note: "قطرا المستطيل متطابقان وينصف كل منهما الآخر." },
+          { f: "الرباعي الدائري: كل زاويتين متقابلتين = 180°", svg: SVG_LIB.cyclic, note: "تقع رؤوسه الأربعة على محيط الدائرة." }
+        ],
+        bank: [
+          { q: "في رباعي دائري قياس زاوية أ = 75°، فقياس الزاوية المقابلة لها ج:", opts: ["75°", "105°", "115°", "90°"], ans: 1, hint: "المتقابلتان في الرباعي الدائري متكاملتان (180°).", steps: ["180° − 75° = 105°."], svg: SVG_LIB.cyclic },
+          { q: "مستطيل طوله 9 وعرضه 4، فمساحته تساوي:", opts: ["26", "36", "13", "72"], ans: 1, hint: "المساحة = الطول × العرض.", steps: ["9 × 4 = 36."], svg: SVG_LIB.rect }
+        ]
+      },
+      {
+        id: "square",
+        title: "4. المربع",
+        laws: [
+          { f: "القطر = ل√2، المساحة = ل² = <span class='frac'>1 / 2</span> ق²", svg: SVG_LIB.square, note: "المحيط = 4 ل، والمثلث المرسوم داخل المستطيل أو المربع مساحته نصف الشكل." }
+        ],
+        bank: [
+          { q: "مربع محيطه 24، فمساحته تساوي:", opts: ["24", "36", "48", "64"], ans: 1, hint: "طول الضلع = 24 / 4 = 6، ثم 6².", steps: ["الضلع = 24 ÷ 4 = 6.", "المساحة = 6² = 36."], svg: SVG_LIB.square },
+          { q: "مربع طول ضلعه 5، فطول قطره يساوي:", opts: ["5√2", "10", "25", "5√3"], ans: 0, hint: "القطر = الضلع × √2.", steps: ["القطر = 5 × √2 = 5√2."], svg: SVG_LIB.square }
+        ]
+      },
+      {
+        id: "rhombus",
+        title: "5. المعين، متوازي المستطيلات، شبه المنحرف",
+        laws: [
+          { f: "مساحة المعين = <span class='frac'>(القطر₁ × القطر₂) / 2</span>", svg: SVG_LIB.rhombus, note: "قطرا المعين متعامدان وينصف كل منهما الآخر." },
+          { f: "مساحة متوازي الأضلاع = القاعدة × الارتفاع", svg: SVG_LIB.para, note: "كل زاويتين متقابلتين متساويتان والمتحالفتان 180°." },
+          { f: "مساحة شبه المنحرف = <span class='frac'>(ق₁ + ق₂) / 2</span> × ع", svg: SVG_LIB.trap, note: "متوسط القاعدتين المتوازيتين مضروباً في الارتفاع." }
+        ],
+        bank: [
+          { q: "متوازي أضلاع قاعدته 9 وارتفاعه 4، فمساحته:", opts: ["13", "26", "36", "72"], ans: 2, hint: "المساحة = القاعدة × الارتفاع.", steps: ["9 × 4 = 36."], svg: SVG_LIB.para },
+          { q: "معين طولا قطريه 6 و8، فمساحته تساوي:", opts: ["14", "24", "48", "28"], ans: 1, hint: "(6 × 8) / 2.", steps: ["48 ÷ 2 = 24."], svg: SVG_LIB.rhombus }
+        ]
+      },
+      {
+        id: "circle",
+        title: "6. الدائرة",
+        laws: [
+          { f: "المساحة = ط نق²، المحيط = 2 ط نق", svg: SVG_LIB.circle, note: "معادلة الدائرة عند الأصل: س² + ص² = نق²." },
+          { f: "طول القوس = <span class='frac'>ن / 360</span> × 2 ط نق", svg: SVG_LIB.arc, note: "الزاوية المحيطية = نصف قياس القوس المقابل." }
+        ],
+        bank: [
+          { q: "دائرة نصف قطرها 7، فمحيطها (باعتبار ط = 22/7):", opts: ["22", "44", "154", "49"], ans: 1, hint: "2 × (22/7) × 7.", steps: ["المحيط = 2 × (22/7) × 7 = 44."], svg: SVG_LIB.circle },
+          { q: "زاوية محيطية تحصر قوساً قياسه 110°، فقياسها:", opts: ["220°", "110°", "55°", "70°"], ans: 2, hint: "المحيطية = نصف القوس المقابل.", steps: ["110° ÷ 2 = 55°."], svg: SVG_LIB.arc }
+        ]
+      },
+      {
+        id: "solids",
+        title: "7. المجسمات والحجوم",
+        laws: [
+          { f: "المكعب: الحجم = ل³، الكلية = 6 ل²", svg: SVG_LIB.cube, note: "الجانبية للمكعب = 4 ل²، وحجم متوازي المستطيلات = الطول × العرض × الارتفاع." },
+          { f: "متوازي المستطيلات: الحجم = ل × ع × هـ", svg: SVG_LIB.box3d, note: "المساحة الجانبية = محيط القاعدة × الارتفاع." },
+          { f: "الأسطوانة: الحجم = ط نق² ع", svg: SVG_LIB.cyl, note: "المساحة الجانبية = 2 ط نق ع." },
+          { f: "الكرة: الحجم = <span class='frac'>4 / 3</span> ط نق³", svg: SVG_LIB.sphere, note: "مساحة سطح الكرة = 4 ط نق²." }
+        ],
+        bank: [
+          { q: "مكعب طول حرفه 3، فحجمه يساوي:", opts: ["9", "18", "27", "54"], ans: 2, hint: "3 × 3 × 3.", steps: ["3³ = 27."], svg: SVG_LIB.cube },
+          { q: "متوازي مستطيلات أبعاده 2 و3 و5، فحجمه:", opts: ["10", "15", "30", "60"], ans: 2, hint: "الطول × العرض × الارتفاع.", steps: ["2 × 3 × 5 = 30."], svg: SVG_LIB.box3d }
+        ]
+      },
+      {
+        id: "coords",
+        title: "8. هندسة الإحداثيات",
+        laws: [
+          { f: "المنتصف = <span class='frac'>((س₁+س₂)/2 ، (ص₁+ص₂)/2)</span>", svg: SVG_LIB.coords, note: "الميل = <span class='frac'>(ص₂ − ص₁) / (س₂ − س₁)</span>." }
+        ],
+        bank: [
+          {
+            q: "قارن بين: [القيمة الأولى: مساحة المثلث 1] و [القيمة الثانية: مساحة المثلث 2]",
+            opts: ["القيمة الأولى أكبر", "القيمة الثانية أكبر", "القيمتان متساويتان", "المعطيات غير كافية"],
+            ans: 2,
+            hint: "عدّ وحدات القاعدة والارتفاع على الشبكة ثم احسب المساحة.",
+            steps: ["المثلث 1: (6 × 3) ÷ 2 = 9.", "المثلث 2: (3 × 6) ÷ 2 = 9.", "المساحتان متساويتان."],
+            svg: `<svg viewBox="0 0 280 130"><defs><pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M 16 0 L 0 0 0 16" fill="none" stroke="var(--border)" stroke-width="1"/></pattern></defs><rect x="14" y="10" width="252" height="110" fill="url(#grid)" stroke="var(--muted)" stroke-width="1.2"/><polygon points="30,104 30,8 78,104" fill="#6b5ce7" fill-opacity="0.7" stroke="var(--text)" stroke-width="1.5"/><text x="41" y="84" fill="#fff" font-size="12" font-weight="700">2</text><polygon points="126,104 222,104 222,56" fill="#1f9d75" fill-opacity="0.75" stroke="var(--text)" stroke-width="1.5"/><text x="180" y="96" fill="#fff" font-size="12" font-weight="700">1</text></svg>`
+          },
+          { q: "منتصف القطعة بين (2، 4) و(6، 8) هو:", opts: ["(4، 6)", "(8، 12)", "(2، 2)", "(3، 5)"], ans: 0, hint: "جمع الإحداثيات ثم القسمة على 2.", steps: ["((2+6)/2 ، (4+8)/2) = (4، 6)."], svg: SVG_LIB.coords }
+        ]
+      }
+    ];
+
+    let currentLesson = 0;
+    let qIndex = 0;
+    let showHint = false;
+    let showSteps = false;
+    let selectedOption = null;
+    let openNotes = {};
+    let correctCount = 0;
+    let totalAnswered = 0;
+    let mistakes = JSON.parse(localStorage.getItem("aster_mistakes_v1") || "[]");
+
+    const select = document.getElementById("lessonSelect");
+    LESSONS.forEach((l, i) => {
+      const opt = document.createElement("option");
+      opt.value = i;
+      opt.textContent = l.title;
+      select.appendChild(opt);
+    });
+
+    function updateStats() {
+      document.getElementById("statsPill").textContent = `${correctCount} / ${totalAnswered} إجابات صحيحة`;
+    }
+
+    function renderAll() {
+      const lesson = LESSONS[currentLesson];
+      updateStats();
+
+      document.getElementById("panel-laws").innerHTML = `
+        <h3>قوانين ${lesson.title}</h3>
+        ${lesson.laws.map((item, idx) => {
+          const key = `${currentLesson}-${idx}`;
+          const isOpen = !!openNotes[key];
+          const triplesHtml = item.triples
+            ? `<div class="triples">${item.triples.map(t => `<span class="triple-chip">${t}</span>`).join("")}</div>`
+            : "";
+          return `
+            <div class="law-card">
+              <div class="law-top">
+                <div>
+                  <div class="law-formula">${item.f}</div>
+                  ${triplesHtml}
+                  <div style="margin-top:8px;">
+                    <button type="button" onclick="toggleNote('${key}')">${isOpen ? "إخفاء التوضيح" : "توضيح"}</button>
+                  </div>
+                </div>
+                <div class="law-svg">${item.svg || ""}</div>
+              </div>
+              ${isOpen ? `<div class="law-note">${item.note}</div>` : ""}
+            </div>
+          `;
+        }).join("")}
+      `;
+
+      const safeIdx = qIndex % lesson.bank.length;
+      const q = lesson.bank[safeIdx];
+      const chips = lesson.bank.map((_, i) =>
+        `<button type="button" class="q-chip ${i === safeIdx ? "active" : ""}" onclick="jumpQ(${i})">س ${i + 1}</button>`
+      ).join("");
+
+      document.getElementById("panel-training").innerHTML = `
+        <div class="q-nav">${chips}</div>
+        <div class="q-stage">
+          ${q.svg ? q.svg : `<div class="muted">لا يوجد رسم مرفق لهذا السؤال</div>`}
+          ${q.steps ? `<button type="button" class="steps-btn" onclick="toggleSteps()">أرني الخطوات بالتفصيل</button>` : ""}
+          ${showSteps && q.steps ? `
+            <div class="steps-box">
+              <ol style="margin:0; padding-right:18px;">
+                ${q.steps.map(s => `<li style="margin-bottom:6px;">${s}</li>`).join("")}
+              </ol>
+            </div>
+          ` : ""}
+        </div>
+        <p><strong>${q.q}</strong></p>
+        ${q.opts.map((o, idx) => {
+          let cls = "option";
+          if (selectedOption !== null) {
+            if (idx === q.ans) cls += " correct";
+            else if (idx === selectedOption) cls += " wrong";
+          }
+          return `<button class="${cls}" type="button" onclick="answerQ(${idx})">${o}</button>`;
+        }).join("")}
+        <div class="row" style="margin-top:10px;">
+          <button type="button" onclick="toggleHint()">تلميح</button>
+          <button class="primary" type="button" onclick="nextQ()">السؤال التالي</button>
+        </div>
+        ${showHint ? `<div class="box"><strong>تلميح:</strong> ${q.hint}</div>` : ""}
+        <div id="feedback" class="box" style="display:none;"></div>
+      `;
+
+      document.getElementById("panel-mistakes").innerHTML = `
+        <div class="row" style="justify-content: space-between; margin-bottom: 10px;">
+          <h3 style="margin:0;">سجل الأخطاء (${mistakes.length})</h3>
+          ${mistakes.length ? `<button type="button" onclick="clearMistakes()">مسح السجل</button>` : ""}
+        </div>
+        ${mistakes.length
+          ? mistakes.map(m => `
+              <div class="mistake-item">
+                <div class="muted">${m.lesson}</div>
+                <div><strong>${m.q}</strong></div>
+                <div class="muted" style="margin-top:4px;">الإجابة الصحيحة: ${m.answerText}</div>
+              </div>
+            `).join("")
+          : `<p class="muted">لا توجد أخطاء مسجلة بعد.</p>`
+        }
+      `;
+
+      document.getElementById("panel-assistant").innerHTML = `
+        <h3>المساعد الذكي لقوانين ${lesson.title}</h3>
+        <p class="muted">إدخال سؤال أو كلمة مفتاحية (مثل: مساحة، قطر، ميل، محيط، زاوية، حجم، وتر، فيثاغورس).</p>
+        <div class="row">
+          <input id="aiInput" placeholder="مثال: فيثاغورس" style="flex:1; min-width: 200px;" />
+          <button class="primary" type="button" onclick="askAI()">بحث</button>
+        </div>
+        <div id="aiReply" class="box" style="display:none;"></div>
+      `;
+    }
+
+    window.toggleNote = (key) => { openNotes[key] = !openNotes[key]; renderAll(); };
+    window.jumpQ = (i) => { qIndex = i; showHint = false; showSteps = false; selectedOption = null; renderAll(); };
+    window.toggleSteps = () => { showSteps = !showSteps; renderAll(); };
+    window.toggleHint = () => { showHint = !showHint; renderAll(); };
+    window.nextQ = () => { qIndex++; showHint = false; showSteps = false; selectedOption = null; renderAll(); };
+
+    window.answerQ = (idx) => {
+      if (selectedOption !== null) return;
+      const lesson = LESSONS[currentLesson];
+      const q = lesson.bank[qIndex % lesson.bank.length];
+      selectedOption = idx;
+      totalAnswered++;
+
+      renderAll();
+      const fb = document.getElementById("feedback");
+      fb.style.display = "block";
+
+      if (idx === q.ans) {
+        correctCount++;
+        fb.textContent = "إجابة صحيحة.";
+      } else {
+        fb.textContent = `إجابة غير صحيحة. الإجابة الصحيحة: ${q.opts[q.ans]} — التلميح: ${q.hint}`;
+        mistakes.unshift({ lesson: lesson.title, q: q.q, answerText: q.opts[q.ans] });
+        mistakes = mistakes.slice(0, 40);
+        localStorage.setItem("aster_mistakes_v1", JSON.stringify(mistakes));
+      }
+      updateStats();
+    };
+
+    window.clearMistakes = () => {
+      mistakes = [];
+      localStorage.removeItem("aster_mistakes_v1");
+      renderAll();
+    };
+
+    window.askAI = () => {
+      const val = document.getElementById("aiInput").value.trim();
+      const lesson = LESSONS[currentLesson];
+      const words = val.split(/\s+/).filter(Boolean);
+      const match =
+        lesson.laws.find(l => words.some(w => l.f.includes(w) || l.note.includes(w) || (l.triples && l.triples.some(t => t.includes(w))))) ||
+        LESSONS.flatMap(l => l.laws).find(l => words.some(w => l.f.includes(w) || l.note.includes(w) || (l.triples && l.triples.some(t => t.includes(w))))) ||
+        lesson.laws[0];
+
+      const box = document.getElementById("aiReply");
+      box.style.display = "block";
+      box.innerHTML = `<strong>حسب ${lesson.title}:</strong><br>${match.f}<div class="muted" style="margin-top:4px;">${match.note}</div>`;
+    };
+
+    select.addEventListener("change", (e) => {
+      currentLesson = Number(e.target.value);
+      qIndex = 0;
+      showHint = false;
+      showSteps = false;
+      selectedOption = null;
+      renderAll();
+    });
+
+    document.querySelectorAll(".tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        ["laws", "training", "mistakes", "assistant"].forEach(t => {
+          document.getElementById(`panel-${t}`).style.display = t === btn.dataset.tab ? "block" : "none";
+        });
+      });
+    });
+
+    document.getElementById("themeBtn").addEventListener("click", () => {
+      document.body.classList.toggle("dark");
+      document.getElementById("themeBtn").textContent =
+        document.body.classList.contains("dark") ? "الوضع الصباحي" : "الوضع الليلي";
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
